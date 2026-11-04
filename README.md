@@ -1,5 +1,8 @@
 # Access to MySQL Migration Utility (MDB Migrator)
 
+> **English summary:** Python toolkit, run through Docker on Windows, to migrate Microsoft Access (`.mdb` / `.accdb`) databases to MySQL / MariaDB. It creates the schema, loads the data in batches with row-level retry, and includes a verifier that compares every table row by row and cell by cell against the source. Licensed under MIT. The documentation below is in Spanish.
+
+
 Un conjunto de herramientas y scripts en Python diseñados para automatizar la extracción, normalización, sanitización y carga masiva de esquemas DDL e instrucciones DML desde archivos de Microsoft Access (`.mdb` / `.accdb`) hacia un motor **MySQL / MariaDB**.
 
 Especialmente diseñado para lidiar con problemas comunes en migraciones legadas:
