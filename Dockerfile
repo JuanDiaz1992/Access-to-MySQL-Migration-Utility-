@@ -15,6 +15,12 @@ RUN curl -fsSL "https://github.com/mdbtools/mdbtools/releases/download/v${MDBTOO
 RUN grep -q '"%.8g", tf' src/libmdb/data.c && grep -q '"%.16lg", td' src/libmdb/data.c \
  && sed -i 's/"%\.8g", tf/"%.9g", tf/; s/"%\.16lg", td/"%.17lg", td/' src/libmdb/data.c \
  && grep -n '"%.9g", tf\|"%.17lg", td' src/libmdb/data.c
+# Un texto de Access puede traer un carácter nulo en medio (p. ej. el separador de miles que escribe VBA con una configuración
+# regional rara): mdb-export escribe la cadena solo hasta ahí y el resto se perdía sin aviso. Se cambia por un espacio al
+# convertir el texto; los nulos de relleno del final se dejan como estaban.
+RUN test "$(grep -c 'if (tmp) g_free(tmp);' src/libmdb/iconv.c)" = 1 \
+ && sed -i '/if (tmp) g_free(tmp);/i\	{ size_t i = dlen; while (i > 0 \&\& !dest[i-1]) i--; while (i > 0) if (!dest[--i]) dest[i] = 32; }' src/libmdb/iconv.c \
+ && grep -n -B2 -A1 'dest\[--i\]' src/libmdb/iconv.c
 RUN ./configure --prefix=/opt/mdbtools --disable-man --disable-gtk-doc \
  && make -j"$(nproc)" && make install
 

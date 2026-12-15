@@ -77,6 +77,10 @@ Notas aprendidas:
   mdbtools 1.0.0 (la versión de Ubuntu 24.04) con 9 y 17 cifras, que identifican de forma única el valor de 32 y 64
   bits: el `FLOAT` y el `DOUBLE` de MySQL quedan idénticos bit a bit a Access. La construcción falla si el código de
   mdbtools ya no tiene el formato esperado (no se parchea a ciegas).
+- **Textos con un carácter nulo en medio:** `mdb-export` los cortaba en el nulo (`a $ 12<NUL>372.50 c/u` llegaba como
+  `a $ 12`) y la verificación no lo veía, porque lee con la misma herramienta. El `Dockerfile` parchea la conversión de
+  texto para cambiar ese nulo por un espacio. Apareció en descripciones de facturas generadas por Access en un equipo con
+  el punto como separador de miles y de decimales. Las bases migradas antes del parche conservan el texto cortado.
 - **Cuidado al copiar o respaldar bases con columnas `FLOAT`:** `mysqldump` (y cualquier `SELECT` que pase por el cliente)
   entrega los `FLOAT` con solo 6 cifras (`186424.34` sale como `186424`). Una copia hecha con dump/restore pierde
   precisión aunque la base original esté exacta. Para copiar entre bases del mismo servidor usar
